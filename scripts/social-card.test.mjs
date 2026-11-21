@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const url='https://chameleonjp.codeberg.page/songen_wo_kakeyouka2/',tags='#尊厳を賭けようか2 #ゲーム制作';
+const url='https://chameleonjp-lab.github.io/songen_wo_kakeyouka2/',tags='#尊厳を賭けようか2 #ゲーム制作';
 const weight=s=>[...s.replace(/https?:\/\/\S+/gu,'x'.repeat(23))].reduce((n,c)=>{const x=c.codePointAt(0);return n+((x<=0x10ff||(x>=0x2000&&x<=0x200d)||(x>=0x2010&&x<=0x201f)||(x>=0x2032&&x<=0x2037))?1:2)},0);
 function runtime(){
  const b={};vm.createContext(b);for(const file of ['languages.js','i18n.js'])vm.runInContext(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8'),b);
@@ -31,3 +31,5 @@ test('fixed PNG uses exact large-card metadata and public asset allowlist',()=>{
  const p=new URL('../assets/social-card.png',import.meta.url);assert.ok(fs.existsSync(p));const b=fs.readFileSync(p);assert.equal(b.subarray(1,4).toString(),'PNG');assert.equal(b.readUInt32BE(16),1200);assert.equal(b.readUInt32BE(20),630);
  const m=JSON.parse(fs.readFileSync(new URL('./pages-files.json',import.meta.url)));assert.equal(m.required.filter(x=>x==='assets/social-card.png').length,1);assert.ok([...m.required,...m.optional].every(x=>!x.includes('test-results')&&!x.endsWith('.svg')));
 });
+
+test('GitHub Pages is the sole canonical and runtime share destination',()=>{const game=html.match(/const GAME = Object\.freeze\(\{[\s\S]*?\n    \}\);/);assert.ok(game && game[0].includes('url: '+JSON.stringify(url)));for(const [key,v] of [['rel="canonical"','href'],['property="og:url"','content']])assert.ok(html.includes(key+' '+v+'="'+url+'"'));assert.ok(!html.includes("https://chameleonjp.codeberg.page/songen_wo_kakeyouka2/"));});

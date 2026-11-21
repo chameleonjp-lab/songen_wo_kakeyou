@@ -1,7 +1,7 @@
 import {chromium,webkit} from 'playwright';
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
 import {inspectShareTarget} from './share-visibility.mjs';
-const root=path.resolve(new URL('..',import.meta.url).pathname),origin='https://songen2.test',official='https://chameleonjp.codeberg.page/songen_wo_kakeyouka2/';
+const root=path.resolve(new URL('..',import.meta.url).pathname),origin='https://songen2.test',official='https://chameleonjp-lab.github.io/songen_wo_kakeyouka2/';
 const locales=['ja','en','es','pt-BR','zh-Hans','fr','de','ko','ru','it','zh-Hant','id','tr','vi','th'];
 const engine=process.env.BROWSER_ENGINE||'chromium';assert.ok(['chromium','webkit'].includes(engine));
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'scripts/pages-files.json'),'utf8')),allowed=new Set([...manifest.required,...manifest.optional]);
