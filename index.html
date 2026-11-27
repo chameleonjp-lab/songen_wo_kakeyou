@@ -2060,6 +2060,8 @@ hitWidth: 46,
       currentSubmissionResult = null; rankingEpoch += 1;
       runState.receipt = SongenCommon.begin(settings.playerName, () => crypto.randomUUID());
       runState.active = true;
+      void import(/* @vite-ignore */ "https://chameleonjp-lab.github.io/chameleonjp_lab/play-start.js").then(module => module.recordPlayStart("songen_wo_kakeyouka2")).catch(() => {});
+
       runState.battleNo = 1;
       runState.maxBattles = RUN_MAX_BATTLES;
       runState.playerCarryParts = null;
