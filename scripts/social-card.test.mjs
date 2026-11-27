@@ -25,8 +25,10 @@ test('all fifteen actual home and result share paths preserve values, exact two 
   }
  }
 });
-test('fixed PNG uses exact large-card metadata and public asset allowlist',()=>{
- for(const attr of ['property="og:image"','name="twitter:image"'])assert.ok(html.includes(`<meta ${attr} content="${url}assets/social-card.png"`));
+test('home and large-card metadata use the same public PNG',()=>{
+ const imagePath = 'assets/social-card.png?v=20261127';
+ for(const attr of ['property="og:image"','name="twitter:image"'])assert.ok(html.includes(`<meta ${attr} content="${url}${imagePath}"`));
+ assert.ok(html.includes(`<img class="home-thumbnail" src="./${imagePath}" width="1200" height="630"`));
  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));for(const [key,v] of [['og:image:width','1200'],['og:image:height','630']])assert.ok(html.includes(`<meta property="${key}" content="${v}"`));
  const p=new URL('../assets/social-card.png',import.meta.url);assert.ok(fs.existsSync(p));const b=fs.readFileSync(p);assert.equal(b.subarray(1,4).toString(),'PNG');assert.equal(b.readUInt32BE(16),1200);assert.equal(b.readUInt32BE(20),630);
  const m=JSON.parse(fs.readFileSync(new URL('./pages-files.json',import.meta.url)));assert.equal(m.required.filter(x=>x==='assets/social-card.png').length,1);assert.ok([...m.required,...m.optional].every(x=>!x.includes('test-results')&&!x.endsWith('.svg')));
