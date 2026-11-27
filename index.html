@@ -131,7 +131,8 @@
       font: inherit;
     }
 
-    button {
+    button,
+    .home-game-link {
       border: 0;
       -webkit-user-select: none;
       user-select: none;
@@ -150,19 +151,30 @@
       transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    button:hover {
+    .home-game-link {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    button:hover,
+    .home-game-link:hover {
       background: linear-gradient(180deg, var(--panel-hover), rgba(255, 255, 255, 0.06));
       border-color: rgba(255, 255, 255, 0.24);
     }
 
     button:active,
-    button.is-pressed {
+    button.is-pressed,
+    .home-game-link:active {
       transform: translateY(1px) scale(0.985);
       background: var(--accent-soft);
       border-color: rgba(255, 211, 107, 0.4);
     }
 
-    button:focus-visible {
+    button:focus-visible,
+    .home-game-link:focus-visible {
       outline: none;
       box-shadow: var(--ring-gold);
     }
@@ -1477,6 +1489,8 @@
         <div class="common-settings"><label>音 <input id="soundOn" type="checkbox" checked></label><label>音量 <input id="soundVolume" type="range" min="0" max="1" step="0.05" value="0.3"></label></div>
         <div class="button-stack">
           <button id="homeStartBtn" class="primary">ゲーム開始</button>
+          <a id="homePracticeLink" class="home-game-link" href="https://chameleonjp-lab.github.io/songen_wo_kakeyouka/">練習試合</a>
+          <a id="homeOnlineLink" class="home-game-link" href="https://chameleonjp-lab.github.io/songen_wo_kakeyouka3/">オンラインで対戦</a>
           <button id="homeShareBtn" class="common-x-share">Xでシェア</button><a class="common-ranking-link" href="https://chameleonjp-lab.github.io/chameleonjp_lab/ranking.html?game=songen_wo_kakeyouka2">ランキング</a>
           <button id="homeRulesBtn">ルール説明</button>
           <button id="homeLabBtn">他のゲームで遊ぶ</button>
