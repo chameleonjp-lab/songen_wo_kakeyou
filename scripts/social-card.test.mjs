@@ -26,7 +26,7 @@ test('all fifteen actual home and result share paths preserve values, exact two 
  }
 });
 test('home and large-card metadata use the same public PNG',()=>{
- const imagePath = 'assets/social-card.png?v=20261127';
+ const imagePath = 'assets/social-card.png?v=20261127-2';
  for(const attr of ['property="og:image"','name="twitter:image"'])assert.ok(html.includes(`<meta ${attr} content="${url}${imagePath}"`));
  assert.ok(html.includes(`<img class="home-thumbnail" src="./${imagePath}" width="1200" height="630"`));
  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image"'));for(const [key,v] of [['og:image:width','1200'],['og:image:height','630']])assert.ok(html.includes(`<meta property="${key}" content="${v}"`));
