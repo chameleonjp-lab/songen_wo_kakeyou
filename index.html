@@ -734,6 +734,8 @@
       background: transparent;
     }
 
+    .foot-part { translate: -50% 0; }
+
     .part.front-foot {
       transform: translateY(-2px) scale(1.08);
       filter: drop-shadow(0 0 7px rgba(255, 211, 107, 0.3));
@@ -1573,7 +1575,7 @@
             <!-- 1=空白 / 2=頭 / 3=🪽 / 4=💪 / 5=🫀 / 6=💪 / 7=空白 / 8=🦵 / 9=🦵 -->
             <span class="part part-spacer" data-cell="1" aria-hidden="true">　</span><span id="playerHeadPart" class="part head-part" data-cell="2">𓅿</span><span class="part wing-part" data-cell="3">🪽</span>
             <span id="playerLeftArm" class="part" data-cell="4">💪</span><span id="playerHeart" class="part heart-part" data-cell="5">🫀</span><span id="playerRightArm" class="part" data-cell="6">💪</span>
-            <span class="part part-spacer" data-cell="7" aria-hidden="true">　</span><span id="playerLeftFoot" class="part" data-cell="8">🦵</span><span id="playerRightFoot" class="part" data-cell="9">🦵</span>
+            <span class="part part-spacer" data-cell="7" aria-hidden="true">　</span><span id="playerLeftFoot" class="part foot-part" data-cell="8">🦵</span><span id="playerRightFoot" class="part foot-part" data-cell="9">🦵</span>
           </div>
           <div id="playerGuardMark" class="guard-mark">💪</div>
         </div>
@@ -1583,7 +1585,7 @@
             <!-- 1=空白 / 2=頭 / 3=🪽 / 4=💪 / 5=🫀 / 6=💪 / 7=空白 / 8=🦵 / 9=🦵 -->
             <span class="part part-spacer" data-cell="1" aria-hidden="true">　</span><span id="cpuHeadPart" class="part head-part" data-cell="2">𓅿</span><span class="part wing-part" data-cell="3">🪽</span>
             <span id="cpuLeftArm" class="part" data-cell="4">💪</span><span id="cpuHeart" class="part heart-part" data-cell="5">🫀</span><span id="cpuRightArm" class="part" data-cell="6">💪</span>
-            <span class="part part-spacer" data-cell="7" aria-hidden="true">　</span><span id="cpuLeftFoot" class="part" data-cell="8">🦵</span><span id="cpuRightFoot" class="part" data-cell="9">🦵</span>
+            <span class="part part-spacer" data-cell="7" aria-hidden="true">　</span><span id="cpuLeftFoot" class="part foot-part" data-cell="8">🦵</span><span id="cpuRightFoot" class="part foot-part" data-cell="9">🦵</span>
           </div>
           <div id="cpuGuardMark" class="guard-mark">💪</div>
         </div>
@@ -1619,7 +1621,7 @@
               <div class="body-grid" aria-label="プレイヤーの決着時の姿">
                 <span class="part part-spacer" aria-hidden="true">　</span><span id="outcomePlayerHead" class="part head-part">𓅿</span><span class="part wing-part">🪽</span>
                 <span id="outcomePlayerLeftArm" class="part">💪</span><span class="part heart-part">🫀</span><span id="outcomePlayerRightArm" class="part">💪</span>
-                <span class="part part-spacer" aria-hidden="true">　</span><span id="outcomePlayerLeftFoot" class="part">🦵</span><span id="outcomePlayerRightFoot" class="part">🦵</span>
+                <span class="part part-spacer" aria-hidden="true">　</span><span id="outcomePlayerLeftFoot" class="part foot-part">🦵</span><span id="outcomePlayerRightFoot" class="part foot-part">🦵</span>
               </div>
             </div>
 
@@ -1630,7 +1632,7 @@
               <div class="body-grid" aria-label="CPUの決着時の姿">
                 <span class="part part-spacer" aria-hidden="true">　</span><span id="outcomeCpuHead" class="part head-part">𓅿</span><span class="part wing-part">🪽</span>
                 <span id="outcomeCpuLeftArm" class="part">💪</span><span class="part heart-part">🫀</span><span id="outcomeCpuRightArm" class="part">💪</span>
-                <span class="part part-spacer" aria-hidden="true">　</span><span id="outcomeCpuLeftFoot" class="part">🦵</span><span id="outcomeCpuRightFoot" class="part">🦵</span>
+                <span class="part part-spacer" aria-hidden="true">　</span><span id="outcomeCpuLeftFoot" class="part foot-part">🦵</span><span id="outcomeCpuRightFoot" class="part foot-part">🦵</span>
               </div>
             </div>
           </div>
@@ -1812,6 +1814,7 @@ hitWidth: 46,
       staminaRegenMs: 3000
     });
 
+    const compactBattleParts = window.matchMedia("(max-width: 380px)");
     const PART_MAX = Object.freeze({
       leftArm: 2,
       rightArm: 2,
@@ -3112,7 +3115,7 @@ hitWidth: 46,
       if (posture === "stand") {
         // 相手が立ち：
         // high → 頭
-        // mid  → 前面の腕 → 心臓。残った腕はガード時だけ防御に使える。
+        // mid  → 手前に構えている腕。残っていなければ心臓。
         // low  → 足。足がなければ空振り。
         if (height === "high") return "head";
         if (height === "mid") return frontAliveArm(target, attacker) || "heart";
@@ -3234,8 +3237,11 @@ hitWidth: 46,
     
 
     function staticPartOffset(part) {
-      if (part === "leftArm" || part === "leftFoot") return -38;
-      if (part === "rightArm" || part === "rightFoot") return 38;
+      const cellWidth = compactBattleParts.matches ? 32 : 38;
+      if (part === "leftArm") return -cellWidth;
+      if (part === "rightArm") return cellWidth;
+      if (part === "leftFoot") return -cellWidth / 2;
+      if (part === "rightFoot") return cellWidth / 2;
       return 0;
     }
 
@@ -3324,11 +3330,11 @@ hitWidth: 46,
       fdom.guard.classList.remove("active");
     }
 
-    function renderArms(fighter, fdom) {
+    function renderArms(fighter, fdom, showGuard = true) {
       const opponent = fighter.id === "player" ? state.cpu : state.player;
       const front = opponent ? frontArmFor(fighter, opponent) : "leftArm";
       const effective = opponent ? effectiveFrontArm(fighter, opponent) : null;
-      const guardActive = fighter.guardUntil > nowMs() && effective && !isJumping(fighter);
+      const guardActive = showGuard && fighter.guardUntil > nowMs() && effective && !isJumping(fighter);
       let leftText = fighter.parts.leftArm.broken ? "" : "💪";
       let rightText = fighter.parts.rightArm.broken ? "" : "💪";
       let leftGuard = false;
@@ -3639,12 +3645,11 @@ hitWidth: 46,
       fdom.head.textContent = fighter.parts.head.broken ? "💩" : fighter.head;
       fdom.head.classList.toggle("broken-head", fighter.parts.head.broken);
 
-      fdom.leftArm.textContent = fighter.parts.leftArm.broken ? "" : "💪";
-      fdom.rightArm.textContent = fighter.parts.rightArm.broken ? "" : "💪";
+      renderArms(fighter, fdom, false);
       fdom.leftFoot.textContent = fighter.parts.leftFoot.broken ? "" : "🦵";
       fdom.rightFoot.textContent = fighter.parts.rightFoot.broken ? "" : "🦵";
 
-      ["leftArm", "rightArm", "leftFoot", "rightFoot"].forEach((key) => {
+      ["leftFoot", "rightFoot"].forEach((key) => {
         if (!fdom[key]) return;
         fdom[key].classList.toggle("empty", !fdom[key].textContent);
         fdom[key].classList.remove("guard-arm", "front-foot");

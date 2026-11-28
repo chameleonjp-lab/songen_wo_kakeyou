@@ -27,3 +27,50 @@ test('wrong-owner or out-of-int4 ACK leaves durable queue pending; valid retry u
   invalid=false;await a.run('flushPendingScores()');assert.equal(a.run('scoreQueue.items()[0].status'),'sent');assert.deepEqual(sends[0],sends[1]);await a.close();
  }
 });
+
+test('the arm that takes the hit stays in front on the outcome screen', async () => {
+  const a = app();
+  try {
+    a.run('startRun(); initializeBattleActors(lastSettings)');
+    const result = JSON.parse(a.run(`(() => {
+      const target = state.cpu;
+      const attacker = state.player;
+      const front = frontArmFor(target, attacker);
+      const back = oppositePart(front);
+      const direction = attacker.x < target.x ? -1 : 1;
+      const nearFoot = getNearPart(target, attacker, "Foot");
+      target.parts[front].broken = true;
+      const attack = { owner: attacker.id, target: target.id, height: "low" };
+      const foot = getProjectileImpactInfo(attack, nowMs());
+      target.parts.leftFoot.broken = true;
+      target.parts.rightFoot.broken = true;
+      const standing = getProjectileImpactInfo({ ...attack, height: "mid" }, nowMs());
+      target.crouch = true;
+      const crouching = getProjectileImpactInfo(attack, nowMs());
+      renderAll();
+      renderOutcomeFighter(target, dom.outcomeFighters.cpu, dom.outcomeCards.cpu);
+      const battle = dom.fighters.cpu;
+      const outcome = dom.outcomeFighters.cpu;
+      return JSON.stringify({
+        direction, front, back, nearFoot,
+        footPart: foot.part, footOffset: foot.x - target.x,
+        standingPart: standing.part, crouchingPart: crouching.part,
+        armOffset: crouching.x - target.x,
+        battleArm: battle[front].textContent, outcomeArm: outcome[front].textContent,
+        outcomeBack: outcome[back].textContent,
+        outcomeGuard: outcome[front].classList.contains("guard-arm"),
+      });
+    })()`));
+    assert.equal(result.footPart, result.nearFoot);
+    assert.ok(Math.abs(result.footOffset - result.direction * 19) < 0.000001);
+    assert.equal(result.standingPart, result.back);
+    assert.equal(result.crouchingPart, result.back);
+    assert.ok(Math.abs(result.armOffset - result.direction * 38) < 0.000001);
+    assert.equal(result.battleArm, '💪');
+    assert.equal(result.outcomeArm, '💪');
+    assert.equal(result.outcomeBack, '');
+    assert.equal(result.outcomeGuard, false);
+  } finally {
+    await a.close();
+  }
+});
