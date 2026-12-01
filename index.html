@@ -3843,9 +3843,15 @@ hitWidth: 46,
     async function fetchScoreRanking(limit = 30) {
       if (!supabaseConfigured()) throw new Error("Supabase is not configured");
       const key = getSupabasePublishableKey();
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_best_score_ranking`, {method:"POST",headers:{"Content-Type":"application/json",apikey:key,Authorization:`Bearer ${key}`},body:JSON.stringify({p_game_slug:GAME.slug,p_limit:limit})});
-      if (!response.ok) throw new Error("Ranking unavailable");
-      return normalizeRankingRows(safeParseJson(await response.text()));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_best_score_ranking`, {method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:key,Authorization:`Bearer ${key}`},body:JSON.stringify({p_game_slug:GAME.slug,p_limit:limit})});
+        if (!response.ok) throw new Error("Ranking unavailable");
+        return normalizeRankingRows(safeParseJson(await response.text()));
+      } finally {
+        clearTimeout(timer);
+      }
     }
     function renderRankingMessage(message) {
       dom.rankingContent.textContent = message;
